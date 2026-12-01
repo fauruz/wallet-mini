@@ -1,0 +1,28 @@
+body { font-family: system-ui, sans-serif; background: #f5f6f8; margin: 0; color: #1a1a1a; }
+#root { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+.card { background: #fff; border-radius: 8px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+input { padding: 8px; border: 1px solid #ccc; border-radius: 6px; flex: 1; min-width: 140px; }
+button { padding: 8px 14px; border: 0; border-radius: 6px; background: #a50064; color: #fff; cursor: pointer; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+button.link { background: none; color: #a50064; padding: 0; }
+button.submit { min-width: 100px; }
+.error { color: #c0392b; margin: 8px 0 0; }
+.ok { color: #1e8449; margin: 8px 0 0; }
+.balance { font-size: 32px; font-weight: 600; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid #eee; font-size: 14px; }
+.in { color: #1e8449; } .out { color: #c0392b; }
+.password-field { position: relative; display: flex; flex: 1; min-width: 140px; }
+.password-field input { padding-right: 38px; }
+button.eye {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+    background: none; color: #666; padding: 4px; display: flex;
+}
+button.eye:hover { color: #a50064; }
+.money-field { position: relative; display: flex; flex: 1; min-width: 140px; }
+.money-field input { padding-right: 48px; }
+.money-field .unit {
+    position: absolute; right: 10px; top: 42%; transform: translateY(-50%);
+    color: #666; font-size: 14px; pointer-events: none;
+}
