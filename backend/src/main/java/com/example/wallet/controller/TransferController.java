@@ -24,7 +24,7 @@ public class TransferController {
                                      @RequestHeader("Idempotency-Key") String idempotencyKey,
                                      @Valid @RequestBody TransferRequest request) {
         if (idempotencyKey.isBlank() || idempotencyKey.length() > 64) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Idempotency-Key");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Idempotency-Key không hợp lệ");
         }
         return transferService.transfer(Long.valueOf(authentication.getName()), idempotencyKey, request);
     }

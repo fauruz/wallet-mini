@@ -7,5 +7,8 @@ import jakarta.validation.constraints.NotNull;
 import java.math.BigDecimal;
 
 public record TopUpRequest(
-        @NotNull @DecimalMin(value = "0.01") @Digits(integer = 17, fraction = 2) BigDecimal amount
+        @NotNull(message = "Vui lòng nhập số tiền")
+        @DecimalMin(value = "1", message = "Số tiền phải lớn hơn 0")
+        @Digits(integer = 17, fraction = 0, message = "Số tiền không được có phần thập phân")
+        BigDecimal amount
 ) {}

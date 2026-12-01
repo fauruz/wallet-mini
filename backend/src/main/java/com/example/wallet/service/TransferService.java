@@ -33,18 +33,17 @@ public class TransferService {
     @Transactional
     public TransferResponse transfer(Long fromUserId, String idempotencyKey, TransferRequest request) {
         Long fromId = walletRepository.findIdByUserId(fromUserId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Wallet not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy ví"));
 
         User toUser = userRepository.findByEmail(request.toEmail())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipient not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy người nhận"));
         Long toId = walletRepository.findIdByUserId(toUser.getId())
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Recipient wallet not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy ví người nhận"));
 
         if (fromId.equals(toId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Cannot transfer to yourself");
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Không thể chuyển tiền cho chính mình");
         }
 
-        // Khóa hai ví theo thứ tự id nhỏ trước để tránh deadlock
         Long firstId = Math.min(fromId, toId);
         Long secondId = Math.max(fromId, toId);
         Wallet first = walletRepository.findByIdForUpdate(firstId).orElseThrow();
@@ -52,7 +51,6 @@ public class TransferService {
         Wallet from = first.getId().equals(fromId) ? first : second;
         Wallet to = (from == first) ? second : first;
 
-        // Kiểm tra idempotency SAU khi đã khóa: request cùng key phải xếp hàng sau request đầu
         Optional<Transfer> existing =
                 transferRepository.findByFromWalletIdAndIdempotencyKey(fromId, idempotencyKey);
         if (existing.isPresent()) {
@@ -61,13 +59,13 @@ public class TransferService {
                     && old.getAmount().compareTo(request.amount()) == 0;
             if (!sameRequest) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT,
-                        "Idempotency-Key was already used with a different request");
+                        "Idempotency-Key đã được sử dụng cho một yêu cầu khác");
             }
             return new TransferResponse(old.getId(), old.getAmount(), old.getFromBalanceAfter(), true);
         }
 
         if (from.getBalance().compareTo(request.amount()) < 0) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Insufficient balance");
+            throw new ResponseStatusException(HttpStatus.PAYMENT_REQUIRED, "Số dư không đủ");
         }
 
         from.setBalance(from.getBalance().subtract(request.amount()));
@@ -87,7 +85,7 @@ public class TransferService {
     @Transactional(readOnly = true)
     public PageResponse<TransferHistoryItem> history(Long userId, int page, int size) {
         Long walletId = walletRepository.findIdByUserId(userId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Wallet not found"));
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Không tìm thấy ví"));
 
         int safePage = Math.max(page, 0);
         int safeSize = Math.min(Math.max(size, 1), 100);
